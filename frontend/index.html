@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Pekanbaru SmartRoute AI: analisis rute alternatif dengan data cuaca, titik rawan banjir historis, kalkulator risiko, dan penjelasan AI."
+      content="Pekanbaru SmartRoute AI: analisis rute alternatif dengan data cuaca, titik rawan banjir, titik rawan macet, kalkulator risiko, dan penjelasan AI."
     />
     <title>Pekanbaru SmartRoute AI</title>
     <link
@@ -61,25 +61,13 @@
             <span class="row-label">SKENARIO DEMO CEPAT</span>
           </div>
           <div class="demo-grid">
-            <button
-              class="demo-chip"
-              type="button"
-              data-scenario="0"
-            >
+            <button class="demo-chip" type="button" data-scenario="0">
               Sudirman → Panam (Live)
             </button>
-            <button
-              class="demo-chip"
-              type="button"
-              data-scenario="1"
-            >
+            <button class="demo-chip" type="button" data-scenario="1">
               Mall SKA → Rumbai (Hujan Deras)
             </button>
-            <button
-              class="demo-chip"
-              type="button"
-              data-scenario="2"
-            >
+            <button class="demo-chip" type="button" data-scenario="2">
               Bandara SSK II → Jl. Riau (Hujan Ringan)
             </button>
           </div>
@@ -110,8 +98,11 @@
           </button>
           <div class="secondary-actions">
             <button id="reset-map" class="secondary-button" type="button">Reset titik</button>
-            <button id="toggle-flood" class="secondary-button" type="button" aria-pressed="true">
-              Sembunyikan titik banjir
+            <button id="toggle-flood" class="secondary-button" type="button" aria-pressed="false">
+              Tampilkan titik banjir
+            </button>
+            <button id="toggle-traffic" class="secondary-button" type="button" aria-pressed="true">
+              Sembunyikan titik macet
             </button>
           </div>
         </div>
@@ -156,7 +147,7 @@
         <section class="notice-banner" aria-label="Catatan keterbatasan data">
           <strong>Catatan Data:</strong>
           <span id="flood-notice-text">
-            Titik rawan banjir bersifat historis/simulasi untuk edukasi. Durasi perjalanan adalah estimasi OSRM tanpa sensor lalu lintas real-time.
+            Titik rawan banjir &amp; macet bersifat historis/simulasi untuk edukasi. Titik banjir otomatis nonaktif saat cuaca tidak hujan. Durasi rute adalah estimasi OSRM tanpa sensor lalu lintas real-time.
           </span>
         </section>
 
@@ -167,19 +158,34 @@
       </aside>
 
       <section class="map-panel" aria-label="Peta rute Pekanbaru">
+        <div class="weather-bar" role="region" aria-label="Bar cuaca sekarang">
+          <div class="weather-bar-main">
+            <span id="weather-bar-icon" class="weather-bar-icon" aria-hidden="true">⛅</span>
+            <div class="weather-bar-text">
+              <span class="weather-bar-label">CUACA SEKARANG · PEKANBARU</span>
+              <strong id="weather-bar-summary">Memuat prakiraan cuaca…</strong>
+            </div>
+          </div>
+          <div class="weather-bar-pills">
+            <span id="weather-bar-source" class="pill-badge neutral">Live</span>
+            <span id="flood-chip" class="map-flood-chip">Titik banjir: Menyesuaikan cuaca</span>
+          </div>
+        </div>
+
         <div class="map-topbar">
           <span class="map-chip">Pekanbaru</span>
           <span class="map-hint">Klik peta: Asal → Tujuan</span>
-          <span id="flood-chip" class="map-flood-chip">Titik banjir: Historis/Simulasi</span>
         </div>
+
         <div id="map"></div>
+
         <div class="map-legend" aria-label="Legenda peta">
           <span><i class="legend-origin"></i>Asal</span>
           <span><i class="legend-destination"></i>Tujuan</span>
           <span><i class="legend-route-best"></i>Terbaik</span>
           <span><i class="legend-route-alt"></i>Alternatif</span>
-          <span><i class="legend-flood-high"></i>Banjir Tinggi</span>
-          <span><i class="legend-flood-med"></i>Sedang/Rendah (Simulasi)</span>
+          <span><i class="legend-flood-high"></i>Rawan Banjir</span>
+          <span><i class="legend-traffic"></i>Rawan Macet</span>
         </div>
       </section>
     </main>

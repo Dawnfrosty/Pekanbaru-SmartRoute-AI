@@ -22,10 +22,16 @@ const DEMO_SCENARIOS = [
   },
 ];
 
-const SEVERITY_COLORS = {
+const FLOOD_SEVERITY_COLORS = {
   high: "#d93829",
   medium: "#d97706",
   low: "#ca8a04",
+};
+
+const TRAFFIC_SEVERITY_COLORS = {
+  high: "#7c3aed",
+  medium: "#9333ea",
+  low: "#a855f7",
 };
 
 const SEVERITY_LABELS = {
@@ -41,7 +47,8 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: "&copy; OpenStreetMap contributors",
 }).addTo(map);
 
-const floodLayerGroup = L.layerGroup().addTo(map);
+const floodLayerGroup = L.layerGroup();
+const trafficLayerGroup = L.layerGroup().addTo(map);
 
 const state = {
   origin: null,
@@ -52,7 +59,8 @@ const state = {
   routes: [],
   weather: null,
   selectedRouteIndex: null,
-  floodVisible: true,
+  floodVisible: false,
+  trafficVisible: true,
   activeScenarioLabel: null,
 };
 
@@ -61,6 +69,7 @@ const destinationValue = document.querySelector("#destination-value");
 const findButton = document.querySelector("#find-routes");
 const resetButton = document.querySelector("#reset-map");
 const toggleFloodButton = document.querySelector("#toggle-flood");
+const toggleTrafficButton = document.querySelector("#toggle-traffic");
 const statusMessage = document.querySelector("#status-message");
 const routeLoading = document.querySelector("#route-loading");
 const routeList = document.querySelector("#route-list");
@@ -72,6 +81,10 @@ const weatherTemp = document.querySelector("#weather-temp");
 const weatherRain = document.querySelector("#weather-rain");
 const weatherWind = document.querySelector("#weather-wind");
 const weatherNotice = document.querySelector("#weather-notice");
+const weatherBarIcon = document.querySelector("#weather-bar-icon");
+const weatherBarSummary = document.querySelector("#weather-bar-summary");
+const weatherBarSource = document.querySelector("#weather-bar-source");
+const floodChip = document.querySelector("#flood-chip");
 const floodNoticeText = document.querySelector("#flood-notice-text");
 const aiPanel = document.querySelector("#ai-panel");
 const aiLoading = document.querySelector("#ai-loading");
@@ -178,41 +191,89 @@ map.on("click", (event) => {
   }
 });
 
+function setFloodVisibility(visible, reasonLabel = null) {
+  state.floodVisible = visible;
+  if (visible) {
+    if (!map.hasLayer(floodLayerGroup)) floodLayerGroup.addTo(map);
+    toggleFloodButton.textContent = "Sembunyikan titik banjir";
+    toggleFloodButton.setAttribute("aria-pressed", "true");
+    floodChip.textContent = reasonLabel || "Titik banjir: Aktif (Historis/Simulasi)";
+    floodChip.classList.add("active");
+  } else {
+    if (map.hasLayer(floodLayerGroup)) map.removeLayer(floodLayerGroup);
+    toggleFloodButton.textContent = "Tampilkan titik banjir";
+    toggleFloodButton.setAttribute("aria-pressed", "false");
+    floodChip.textContent = reasonLabel || "Titik banjir: Nonaktif (Tidak Hujan)";
+    floodChip.classList.remove("active");
+  }
+}
+
+function getWeatherEmoji(weather) {
+  if (weather.is_fallback) return "⚠️";
+  if (weather.rain_level === "heavy") return "⛈️";
+  if (weather.rain_level === "moderate") return "🌧️";
+  if (weather.rain_level === "light") return "🌦️";
+  if ((weather.condition_label || "").toLowerCase().includes("cerah")) return "☀️";
+  return "⛅";
+}
+
 function renderWeather(weather) {
   state.weather = weather;
-  weatherCondition.textContent = weather.condition_label || "Tidak diketahui";
-  weatherTemp.textContent =
+  const conditionText = weather.condition_label || "Tidak diketahui";
+  const tempText =
     weather.temperature_c !== null && weather.temperature_c !== undefined
-      ? `Suhu: ${weather.temperature_c}°C`
-      : "Suhu: --°C";
-  weatherRain.textContent =
+      ? `${weather.temperature_c}°C`
+      : "--°C";
+  const rainText =
     weather.precipitation_mm !== null && weather.precipitation_mm !== undefined
-      ? `Hujan: ${weather.precipitation_mm} mm`
-      : "Hujan: -- mm";
-  weatherWind.textContent =
+      ? `${weather.precipitation_mm} mm`
+      : "-- mm";
+  const windText =
     weather.wind_speed_kmh !== null && weather.wind_speed_kmh !== undefined
-      ? `Angin: ${weather.wind_speed_kmh} km/j`
-      : "Angin: -- km/j";
+      ? `${weather.wind_speed_kmh} km/j`
+      : "-- km/j";
+
+  weatherCondition.textContent = conditionText;
+  weatherTemp.textContent = `Suhu: ${tempText}`;
+  weatherRain.textContent = `Hujan: ${rainText}`;
+  weatherWind.textContent = `Angin: ${windText}`;
   weatherNotice.textContent = weather.notice || "";
 
+  let badgeLabel = "Live · Open-Meteo";
+  let badgeClass = "pill-badge good";
   if (weather.is_fallback) {
-    weatherBadge.textContent = "Fallback Aman";
-    weatherBadge.className = "pill-badge warn";
+    badgeLabel = "Fallback Aman";
+    badgeClass = "pill-badge warn";
   } else if (weather.is_simulated) {
-    weatherBadge.textContent = "Simulasi Demo";
-    weatherBadge.className = "pill-badge medium";
+    badgeLabel = "Simulasi Demo";
+    badgeClass = "pill-badge medium";
   } else if (weather.rain_level !== "none") {
-    weatherBadge.textContent = "Live · Hujan";
-    weatherBadge.className = "pill-badge medium";
+    badgeLabel = "Live · Hujan";
+    badgeClass = "pill-badge medium";
+  }
+
+  weatherBadge.textContent = badgeLabel;
+  weatherBadge.className = badgeClass;
+
+  // Update bar cuaca sekarang di bagian atas peta.
+  weatherBarIcon.textContent = getWeatherEmoji(weather);
+  weatherBarSummary.textContent = `${conditionText} · ${tempText} · Curah hujan ${rainText} · Angin ${windText}`;
+  weatherBarSource.textContent = badgeLabel;
+  weatherBarSource.className = badgeClass;
+
+  // Matikan titik banjir otomatis bila tidak hujan (atau setelah hujan berhenti / tanpa risiko banjir).
+  const isRaining = weather.rain_level && weather.rain_level !== "none";
+  if (isRaining) {
+    setFloodVisibility(true, "Titik banjir: Aktif (Hujan)");
   } else {
-    weatherBadge.textContent = "Live · Open-Meteo";
-    weatherBadge.className = "pill-badge good";
+    setFloodVisibility(false, "Titik banjir: Nonaktif (Tidak Hujan)");
   }
 }
 
 async function loadWeather() {
   const mode = weatherModeSelect.value;
   weatherCondition.textContent = "Memuat cuaca…";
+  weatherBarSummary.textContent = "Memuat prakiraan cuaca Pekanbaru…";
   try {
     const response = await fetch(`/api/weather?weather_mode=${encodeURIComponent(mode)}`);
     if (!response.ok) throw new Error("Gagal mengambil data cuaca.");
@@ -229,26 +290,22 @@ async function loadWeather() {
   }
 }
 
-function drawFloodSpots(dataset) {
-  floodLayerGroup.clearLayers();
-  const notice = dataset.metadata?.notice;
-  if (notice) {
-    floodNoticeText.textContent = `${notice} Durasi rute berasal dari OSRM tanpa sensor lalu lintas real-time.`;
-  }
+function drawSpotDataset(layerGroup, dataset, colorMap, badgeText) {
+  layerGroup.clearLayers();
 
   (dataset.spots || []).forEach((spot) => {
-    const color = SEVERITY_COLORS[spot.severity] || "#d97706";
+    const color = colorMap[spot.severity] || "#d97706";
     const severityLabel = SEVERITY_LABELS[spot.severity] || spot.severity;
 
     L.circle([spot.lat, spot.lng], {
       radius: spot.radius_meters,
       color,
       weight: 1,
-      opacity: 0.55,
+      opacity: 0.5,
       fillColor: color,
-      fillOpacity: 0.14,
+      fillOpacity: 0.13,
       interactive: false,
-    }).addTo(floodLayerGroup);
+    }).addTo(layerGroup);
 
     const marker = L.circleMarker([spot.lat, spot.lng], {
       radius: 7,
@@ -256,13 +313,13 @@ function drawFloodSpots(dataset) {
       weight: 2,
       fillColor: color,
       fillOpacity: 0.92,
-    }).addTo(floodLayerGroup);
+    }).addTo(layerGroup);
 
     const popupHtml = `
-      <div style="font-family: Inter, sans-serif; max-width: 240px; font-size: 12px; line-height: 1.45;">
+      <div style="font-family: Inter, sans-serif; max-width: 245px; font-size: 12px; line-height: 1.45;">
         <strong style="display:block; margin-bottom:3px;">${escapeHtml(spot.name)}</strong>
         <span style="display:inline-block; margin-bottom:5px; padding:2px 6px; border-radius:999px; background:#fef3d6; color:#8b5300; font-size:10px; font-weight:700;">
-          Risiko Historis: ${escapeHtml(severityLabel)} · Data Simulasi
+          ${escapeHtml(badgeText)}: ${escapeHtml(severityLabel)} · Simulasi
         </span>
         <div style="color:#475569;">Area: ${escapeHtml(spot.area)} (radius ${escapeHtml(spot.radius_meters)} m)</div>
         <div style="margin-top:4px;">${escapeHtml(spot.historical_notes)}</div>
@@ -277,10 +334,21 @@ async function loadFloodSpots() {
     const response = await fetch("/api/flood-spots");
     if (!response.ok) throw new Error("Gagal memuat titik rawan banjir.");
     const dataset = await response.json();
-    drawFloodSpots(dataset);
+    drawSpotDataset(floodLayerGroup, dataset, FLOOD_SEVERITY_COLORS, "Rawan Banjir");
   } catch (_error) {
     floodNoticeText.textContent =
       "Dataset titik rawan banjir tidak berhasil dimuat, namun pencarian rute tetap dapat dicoba.";
+  }
+}
+
+async function loadTrafficSpots() {
+  try {
+    const response = await fetch("/api/traffic-spots");
+    if (!response.ok) throw new Error("Gagal memuat titik rawan macet.");
+    const dataset = await response.json();
+    drawSpotDataset(trafficLayerGroup, dataset, TRAFFIC_SEVERITY_COLORS, "Rawan Macet");
+  } catch (_error) {
+    // Tetap biarkan pencarian rute berjalan meski dataset macet gagal dimuat.
   }
 }
 
@@ -434,10 +502,14 @@ async function fetchRoutes() {
     if (payload.weather) renderWeather(payload.weather);
     state.routes = payload.routes || [];
     drawRoutes(state.routes);
-    // Konsisten memilih rute peringkat 1 (skor risiko terendah).
     selectRoute(0);
 
+    // Jika rute terpilih tidak memiliki risiko banjir sama sekali pada cuaca live, pastikan chip jelas.
     const best = state.routes[0];
+    if (payload.weather?.rain_level !== "none" && state.routes.every((r) => r.flood_risk_score === 0)) {
+      setFloodVisibility(false, "Titik banjir: Nonaktif (Rute aman)");
+    }
+
     setStatus(
       best
         ? `${state.routes.length} rute dianalisis. Rekomendasi terbaik: ${best.name} (skor ${best.total_risk_score}/100).`
@@ -470,19 +542,27 @@ function resetMap() {
   clearRoutes();
   findButton.disabled = true;
   map.setView(PEKANBARU, 12);
+  if (state.weather) renderWeather(state.weather);
   setStatus("Klik peta untuk menentukan titik asal.");
 }
 
 function toggleFloodMarkers() {
-  state.floodVisible = !state.floodVisible;
-  if (state.floodVisible) {
-    floodLayerGroup.addTo(map);
-    toggleFloodButton.textContent = "Sembunyikan titik banjir";
-    toggleFloodButton.setAttribute("aria-pressed", "true");
+  setFloodVisibility(
+    !state.floodVisible,
+    !state.floodVisible ? "Titik banjir: Ditampilkan manual" : "Titik banjir: Disembunyikan"
+  );
+}
+
+function toggleTrafficMarkers() {
+  state.trafficVisible = !state.trafficVisible;
+  if (state.trafficVisible) {
+    trafficLayerGroup.addTo(map);
+    toggleTrafficButton.textContent = "Sembunyikan titik macet";
+    toggleTrafficButton.setAttribute("aria-pressed", "true");
   } else {
-    map.removeLayer(floodLayerGroup);
-    toggleFloodButton.textContent = "Tampilkan titik banjir";
-    toggleFloodButton.setAttribute("aria-pressed", "false");
+    map.removeLayer(trafficLayerGroup);
+    toggleTrafficButton.textContent = "Tampilkan titik macet";
+    toggleTrafficButton.setAttribute("aria-pressed", "false");
   }
 }
 
@@ -503,6 +583,7 @@ findButton.addEventListener("click", () => {
 });
 resetButton.addEventListener("click", resetMap);
 toggleFloodButton.addEventListener("click", toggleFloodMarkers);
+toggleTrafficButton.addEventListener("click", toggleTrafficMarkers);
 weatherModeSelect.addEventListener("change", () => {
   loadWeather();
   if (state.origin && state.destination && state.routes.length > 0) {
@@ -516,3 +597,4 @@ document.querySelectorAll("[data-scenario]").forEach((button) => {
 
 loadWeather();
 loadFloodSpots();
+loadTrafficSpots();

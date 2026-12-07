@@ -37,10 +37,13 @@ def _compact_context_for_llm(weather: dict, routes: list[dict], scenario_label: 
                 "is_recommended": bool(route.get("is_recommended")),
                 "distance_km": route.get("distance_km"),
                 "duration_minutes": route.get("duration_minutes"),
+                "flood_active": bool(route.get("flood_active")),
                 "flood_risk_score": route.get("flood_risk_score"),
                 "congestion_risk_score": route.get("congestion_risk_score"),
                 "total_risk_score": route.get("total_risk_score"),
                 "risk_category": route.get("risk_category"),
+                "matched_flood_spots": [s.get("name") for s in route.get("matched_flood_spots", [])],
+                "matched_traffic_spots": [s.get("name") for s in route.get("matched_traffic_spots", [])],
                 "risk_factors": route.get("risk_factors", []),
             }
             for route in routes
@@ -86,14 +89,19 @@ def build_local_fallback_explanation(weather: dict, routes: list[dict]) -> str:
                 f"namun {best['name']} unggul pada waktu tempuh/jarak."
             )
 
-    matched_spots = best.get("matched_flood_spots") or []
-    if matched_spots:
-        first_spot = matched_spots[0]["name"]
+    matched_floods = best.get("matched_flood_spots") or []
+    matched_traffic = best.get("matched_traffic_spots") or []
+    if weather.get("rain_level", "none") == "none":
+        parts.append("Karena tidak sedang hujan, risiko banjir bernilai 0 dan penentuan rute lebih dipengaruhi kepadatan lalu lintas.")
+    elif matched_floods:
         parts.append(
-            f"Tetap waspada karena rute masih dekat dengan titik rawan historis seperti {first_spot}."
+            f"Tetap waspada karena rute masih dekat dengan titik rawan banjir seperti {matched_floods[0]['name']}."
         )
     else:
         parts.append("Rute ini juga tidak bersinggungan dengan titik rawan banjir historis pada dataset.")
+
+    if matched_traffic:
+        parts.append(f"Perhatikan potensi kepadatan di sekitar {matched_traffic[0]['name']}.")
 
     return " ".join(parts)
 

@@ -9,6 +9,7 @@ from backend.main import app
 from backend.services.ai_service import explain_route_recommendation
 from backend.services.flood_service import get_flood_dataset
 from backend.services.risk_calculator import evaluate_and_rank_routes
+from backend.services.traffic_service import get_traffic_dataset
 from backend.services.weather_service import build_simulated_weather, get_pekanbaru_weather
 
 
@@ -23,6 +24,14 @@ class SmartRouteTests(unittest.IsolatedAsyncioTestCase):
 
     def test_flood_spots_dataset_and_endpoint(self) -> None:
         response = self.client.get("/api/flood-spots")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data["metadata"]["is_simulated"])
+        self.assertIn("historis/simulasi", data["metadata"]["notice"].lower())
+        self.assertGreaterEqual(len(data["spots"]), 5)
+
+    def test_traffic_spots_dataset_and_endpoint(self) -> None:
+        response = self.client.get("/api/traffic-spots")
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertTrue(data["metadata"]["is_simulated"])
@@ -48,10 +57,11 @@ class SmartRouteTests(unittest.IsolatedAsyncioTestCase):
 
     def test_risk_calculator_ranks_lowest_total_score_first(self) -> None:
         flood_spots = get_flood_dataset()["spots"]
+        traffic_spots = get_traffic_dataset()["spots"]
         weather = build_simulated_weather("rain_heavy")
 
         # Route A passes directly over Simpang Panam (0.4648, 101.3878) and Simpang SKA (0.4995, 101.4184).
-        # Route B stays well east of flood spots.
+        # Route B stays well east of flood & traffic spots.
         raw_routes = [
             {
                 "id": "route-1",
@@ -82,6 +92,7 @@ class SmartRouteTests(unittest.IsolatedAsyncioTestCase):
         ranked = evaluate_and_rank_routes(
             routes=raw_routes,
             flood_spots=flood_spots,
+            traffic_spots=traffic_spots,
             weather=weather,
             current_hour_wib=10,
         )
@@ -91,8 +102,46 @@ class SmartRouteTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(ranked[1]["is_recommended"])
         self.assertLess(ranked[0]["total_risk_score"], ranked[1]["total_risk_score"])
         self.assertGreater(ranked[1]["flood_risk_score"], ranked[0]["flood_risk_score"])
+        self.assertTrue(ranked[1]["matched_traffic_spots"])
         self.assertIn(ranked[0]["risk_category"], ("Rendah", "Sedang", "Tinggi"))
         self.assertTrue(ranked[0]["risk_factors"])
+
+    def test_risk_calculator_disables_flood_when_not_raining(self) -> None:
+        flood_spots = get_flood_dataset()["spots"]
+        traffic_spots = get_traffic_dataset()["spots"]
+        dry_weather = {
+            "condition_label": "Cerah",
+            "rain_level": "none",
+            "rain_multiplier": 1.0,
+        }
+        routes = [
+            {
+                "id": "route-1",
+                "name": "Rute 1",
+                "distance_meters": 6000.0,
+                "distance_km": 6.0,
+                "duration_seconds": 900,
+                "duration_minutes": 15,
+                "geometry": {
+                    "type": "LineString",
+                    "coordinates": [[101.3878, 0.4648], [101.4184, 0.4995]],
+                },
+            }
+        ]
+
+        ranked = evaluate_and_rank_routes(
+            routes=routes,
+            flood_spots=flood_spots,
+            traffic_spots=traffic_spots,
+            weather=dry_weather,
+            current_hour_wib=8,
+        )
+
+        self.assertFalse(ranked[0]["flood_active"])
+        self.assertEqual(ranked[0]["flood_risk_score"], 0.0)
+        self.assertEqual(ranked[0]["matched_flood_spots"], [])
+        self.assertTrue(ranked[0]["matched_traffic_spots"])
+        self.assertGreater(ranked[0]["congestion_risk_score"], 0.0)
 
     async def test_ai_explanation_primary_backup_and_local_fallback(self) -> None:
         weather = build_simulated_weather("rain_light")

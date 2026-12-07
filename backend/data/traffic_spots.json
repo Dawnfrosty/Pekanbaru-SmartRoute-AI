@@ -1,0 +1,110 @@
+{
+  "metadata": {
+    "city": "Pekanbaru, Riau",
+    "data_type": "historical_simulation",
+    "is_simulated": true,
+    "notice": "Data titik rawan macet ini bersifat historis/simulasi untuk keperluan edukasi dan demonstrasi, bukan sensor lalu lintas real-time."
+  },
+  "spots": [
+    {
+      "id": "ts-ska-tuanku-tambusai",
+      "name": "Simpang Mall SKA (Soekarno-Hatta - Tuanku Tambusai)",
+      "area": "Payung Sekaki / Marpoyan Damai",
+      "lat": 0.4998,
+      "lng": 101.4188,
+      "radius_meters": 400,
+      "severity": "high",
+      "historical_notes": "Titik pertemuan arus lintas kota dan pusat perbelanjaan; sering padat pada pagi, sore, dan akhir pekan."
+    },
+    {
+      "id": "ts-pasar-pusat-sudirman",
+      "name": "Koridor Pasar Pusat (Jl. Jend. Sudirman - Imam Bonjol)",
+      "area": "Pekanbaru Kota",
+      "lat": 0.5282,
+      "lng": 101.4453,
+      "radius_meters": 380,
+      "severity": "high",
+      "historical_notes": "Aktivitas perdagangan padat dan keluar-masuk angkutan menyebabkan perlambatan hampir sepanjang hari."
+    },
+    {
+      "id": "ts-panam-tabek-gadang",
+      "name": "Simpang Tabek Gadang / Koridor Panam (H.R. Soebrantas)",
+      "area": "Tampan / Tuah Karya",
+      "lat": 0.4646,
+      "lng": 101.3842,
+      "radius_meters": 450,
+      "severity": "high",
+      "historical_notes": "Koridor komuter padat menuju kampus dan perumahan wilayah barat Pekanbaru."
+    },
+    {
+      "id": "ts-pasar-bawah-senapelan",
+      "name": "Kawasan Pasar Bawah (Jl. Riau - Ahmad Yani)",
+      "area": "Senapelan",
+      "lat": 0.5347,
+      "lng": 101.4388,
+      "radius_meters": 350,
+      "severity": "medium",
+      "historical_notes": "Kepadatan aktivitas pasar dan persimpangan menuju pelabuhan sungai pada jam kerja."
+    },
+    {
+      "id": "ts-sudirman-harapan-raya",
+      "name": "Simpang Harapan Raya (Sudirman - Imam Munandar)",
+      "area": "Bukit Raya / Sail",
+      "lat": 0.5015,
+      "lng": 101.4518,
+      "radius_meters": 380,
+      "severity": "high",
+      "historical_notes": "Persimpangan arteri utama dengan antrean lampu lalu lintas panjang pada jam berangkat dan pulang kerja."
+    },
+    {
+      "id": "ts-nangka-sudirman",
+      "name": "Simpang Nangka (Tuanku Tambusai - Sudirman)",
+      "area": "Sukajadi / Pekanbaru Kota",
+      "lat": 0.5067,
+      "lng": 101.4472,
+      "radius_meters": 350,
+      "severity": "medium",
+      "historical_notes": "Pusat aktivitas perkantoran dan komersial dengan arus persimpangan tinggi."
+    },
+    {
+      "id": "ts-simpang-tiga-bandara",
+      "name": "Simpang Tiga (Kaharuddin Nasution - Akses Bandara)",
+      "area": "Marpoyan Damai / Bukit Raya",
+      "lat": 0.4596,
+      "lng": 101.4525,
+      "radius_meters": 360,
+      "severity": "medium",
+      "historical_notes": "Pertemuan arus dari arah selatan, akses bandara, dan koridor pendidikan."
+    },
+    {
+      "id": "ts-marpoyan-arifin",
+      "name": "Simpang Jl. Arifin Ahmad - Soekarno-Hatta",
+      "area": "Marpoyan Damai",
+      "lat": 0.4782,
+      "lng": 101.4188,
+      "radius_meters": 350,
+      "severity": "medium",
+      "historical_notes": "Kepadatan meningkat pada jam makan siang dan jam pulang kantor."
+    },
+    {
+      "id": "ts-rumbai-jembatan-siak",
+      "name": "Akses Jembatan Siak I (Jl. Yos Sudarso)",
+      "area": "Rumbai Pesisir",
+      "lat": 0.5456,
+      "lng": 101.4368,
+      "radius_meters": 350,
+      "severity": "medium",
+      "historical_notes": "Jalur penghubung utama pusat kota dan Rumbai dengan penyempitan lajur di akses jembatan."
+    },
+    {
+      "id": "ts-garuda-sakti",
+      "name": "Simpang Garuda Sakti - H.R. Soebrantas",
+      "area": "Tampan",
+      "lat": 0.4638,
+      "lng": 101.3685,
+      "radius_meters": 380,
+      "severity": "high",
+      "historical_notes": "Antrean kendaraan lintas kabupaten dan aktivitas pasar pagi/sore."
+    }
+  ]
+}
