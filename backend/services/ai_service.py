@@ -4,7 +4,7 @@ import os
 import httpx
 
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
 
 SYSTEM_PROMPT = (
@@ -118,7 +118,7 @@ async def _call_gemini(prompt_text: str, api_key: str, model: str) -> str:
         "generationConfig": {"temperature": 0.2, "maxOutputTokens": 450},
     }
 
-    async with httpx.AsyncClient(timeout=12.0) as client:
+    async with httpx.AsyncClient(timeout=8.0) as client:
         response = await client.post(url, headers=headers, json=body)
         response.raise_for_status()
         payload = response.json()
@@ -150,7 +150,7 @@ async def _call_groq(prompt_text: str, api_key: str, model: str) -> str:
         "max_tokens": 450,
     }
 
-    async with httpx.AsyncClient(timeout=12.0) as client:
+    async with httpx.AsyncClient(timeout=8.0) as client:
         response = await client.post(url, headers=headers, json=body)
         response.raise_for_status()
         payload = response.json()
@@ -190,18 +190,20 @@ async def explain_route_recommendation(
     gemini_error: str | None = None
 
     if gemini_key:
-        try:
-            text = await _call_gemini(prompt_text, api_key=gemini_key, model=gemini_model)
-            return {
-                "provider": "gemini",
-                "provider_label": "Gemini AI (Utama)",
-                "model": gemini_model,
-                "is_fallback": False,
-                "explanation": text,
-                "notice": "Penjelasan dihasilkan dari data skor terhitung oleh Gemini.",
-            }
-        except (httpx.HTTPError, ValueError, KeyError) as err:
-            gemini_error = str(err)
+        candidate_models = list(dict.fromkeys([gemini_model, "gemini-3.5-flash"]))
+        for model_name in candidate_models:
+            try:
+                text = await _call_gemini(prompt_text, api_key=gemini_key, model=model_name)
+                return {
+                    "provider": "gemini",
+                    "provider_label": "Gemini AI (Utama)",
+                    "model": model_name,
+                    "is_fallback": False,
+                    "explanation": text,
+                    "notice": "Penjelasan dihasilkan dari data skor terhitung oleh Gemini.",
+                }
+            except (httpx.HTTPError, ValueError, KeyError) as err:
+                gemini_error = str(err)
     else:
         gemini_error = "GEMINI_API_KEY belum diisi"
 
