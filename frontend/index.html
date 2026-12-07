@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Pekanbaru SmartRoute AI: analisis rute alternatif dengan data cuaca, titik rawan banjir historis, kalkulator risiko, dan penjelasan AI."
+    />
+    <title>Pekanbaru SmartRoute AI</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">↗</div>
+          <div>
+            <p class="eyebrow">SMART ROUTE · PEKANBARU, RIAU</p>
+            <h1>SmartRoute <span>AI</span></h1>
+          </div>
+        </div>
+
+        <section class="intro-card">
+          <p class="section-label">NAVIGASI BERBASIS RISIKO</p>
+          <h2>Pilih dua titik,<br />temukan rute teraman.</h2>
+          <p>Klik peta untuk titik asal lalu tujuan, atau gunakan skenario demo di bawah.</p>
+        </section>
+
+        <section class="weather-card" aria-live="polite">
+          <div class="weather-top">
+            <div>
+              <span class="row-label">CUACA PEKANBARU</span>
+              <strong id="weather-condition" class="weather-condition">Memuat cuaca…</strong>
+            </div>
+            <span id="weather-badge" class="pill-badge neutral">Live</span>
+          </div>
+          <div class="weather-metrics">
+            <span id="weather-temp">Suhu: --°C</span>
+            <span id="weather-rain">Hujan: -- mm</span>
+            <span id="weather-wind">Angin: -- km/j</span>
+          </div>
+          <p id="weather-notice" class="weather-notice"></p>
+          <label class="mode-select-row" for="weather-mode">
+            <span>Mode cuaca</span>
+            <select id="weather-mode" name="weather_mode">
+              <option value="live">Cuaca Live (Open-Meteo)</option>
+              <option value="rain_light">Simulasi Hujan Ringan</option>
+              <option value="rain_heavy">Simulasi Hujan Deras</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="demo-section" aria-label="Skenario Demo">
+          <div class="section-title-row">
+            <span class="row-label">SKENARIO DEMO CEPAT</span>
+          </div>
+          <div class="demo-grid">
+            <button
+              class="demo-chip"
+              type="button"
+              data-scenario="0"
+            >
+              Sudirman → Panam (Live)
+            </button>
+            <button
+              class="demo-chip"
+              type="button"
+              data-scenario="1"
+            >
+              Mall SKA → Rumbai (Hujan Deras)
+            </button>
+            <button
+              class="demo-chip"
+              type="button"
+              data-scenario="2"
+            >
+              Bandara SSK II → Jl. Riau (Hujan Ringan)
+            </button>
+          </div>
+        </section>
+
+        <section class="location-card" aria-live="polite">
+          <div class="location-row">
+            <span class="point-dot origin-dot"></span>
+            <div>
+              <span class="row-label">TITIK ASAL</span>
+              <strong id="origin-value">Belum dipilih</strong>
+            </div>
+          </div>
+          <div class="route-connector" aria-hidden="true"></div>
+          <div class="location-row">
+            <span class="point-dot destination-dot"></span>
+            <div>
+              <span class="row-label">TITIK TUJUAN</span>
+              <strong id="destination-value">Belum dipilih</strong>
+            </div>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button id="find-routes" class="primary-button" type="button" disabled>
+            <span id="find-routes-label">Cari &amp; Analisis Rute</span>
+            <span id="find-routes-arrow" aria-hidden="true">→</span>
+          </button>
+          <div class="secondary-actions">
+            <button id="reset-map" class="secondary-button" type="button">Reset titik</button>
+            <button id="toggle-flood" class="secondary-button" type="button" aria-pressed="true">
+              Sembunyikan titik banjir
+            </button>
+          </div>
+        </div>
+
+        <div id="route-loading" class="loading-row" hidden>
+          <progress aria-label="Menghitung rute dan risiko" class="loading-spinner"></progress>
+          <span>Mengambil rute OSRM &amp; menghitung skor risiko…</span>
+        </div>
+
+        <p id="status-message" class="status-message" role="status">
+          Klik peta untuk menentukan titik asal.
+        </p>
+
+        <section id="ai-panel" class="ai-panel" aria-live="polite" hidden>
+          <div class="ai-header">
+            <div>
+              <span class="row-label">PENJELASAN AI</span>
+              <h3>Ringkasan Rekomendasi</h3>
+            </div>
+            <span id="ai-provider-badge" class="pill-badge neutral">Menunggu</span>
+          </div>
+          <div id="ai-loading" class="loading-row" hidden>
+            <progress aria-label="Menyusun penjelasan AI" class="loading-spinner"></progress>
+            <span>Menyusun penjelasan dari data skor terhitung…</span>
+          </div>
+          <p id="ai-explanation-text" class="ai-text"></p>
+          <p id="ai-notice" class="ai-notice"></p>
+        </section>
+
+        <section class="route-section">
+          <div class="section-title-row">
+            <h2>Alternatif Rute</h2>
+            <span id="route-count" class="route-count"></span>
+          </div>
+          <div id="route-list" class="route-list">
+            <div class="empty-state">
+              Rute yang diurutkan dari risiko terendah akan tampil setelah Anda memilih dua titik atau menjalankan skenario demo.
+            </div>
+          </div>
+        </section>
+
+        <section class="notice-banner" aria-label="Catatan keterbatasan data">
+          <strong>Catatan Data:</strong>
+          <span id="flood-notice-text">
+            Titik rawan banjir bersifat historis/simulasi untuk edukasi. Durasi perjalanan adalah estimasi OSRM tanpa sensor lalu lintas real-time.
+          </span>
+        </section>
+
+        <footer>
+          <span class="status-light"></span>
+          OSRM + Open-Meteo + Risiko Transparan + Gemini (cadangan Groq/Lokal)
+        </footer>
+      </aside>
+
+      <section class="map-panel" aria-label="Peta rute Pekanbaru">
+        <div class="map-topbar">
+          <span class="map-chip">Pekanbaru</span>
+          <span class="map-hint">Klik peta: Asal → Tujuan</span>
+          <span id="flood-chip" class="map-flood-chip">Titik banjir: Historis/Simulasi</span>
+        </div>
+        <div id="map"></div>
+        <div class="map-legend" aria-label="Legenda peta">
+          <span><i class="legend-origin"></i>Asal</span>
+          <span><i class="legend-destination"></i>Tujuan</span>
+          <span><i class="legend-route-best"></i>Terbaik</span>
+          <span><i class="legend-route-alt"></i>Alternatif</span>
+          <span><i class="legend-flood-high"></i>Banjir Tinggi</span>
+          <span><i class="legend-flood-med"></i>Sedang/Rendah (Simulasi)</span>
+        </div>
+      </section>
+    </main>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

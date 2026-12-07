@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local configuration and generated files
+.env
+*.log
+.pytest_cache/
+.coverage
+
+# Editors
+.vscode/
+.idea/

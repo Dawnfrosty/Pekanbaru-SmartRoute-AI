@@ -1,0 +1,110 @@
+{
+  "metadata": {
+    "city": "Pekanbaru, Riau",
+    "data_type": "historical_simulation",
+    "is_simulated": true,
+    "notice": "Data titik rawan banjir ini bersifat historis/simulasi untuk keperluan edukasi dan demonstrasi, bukan data sensor genangan real-time."
+  },
+  "spots": [
+    {
+      "id": "fs-soebrantas-panam",
+      "name": "Simpang Panam / Jl. H.R. Soebrantas",
+      "area": "Tampan / Tuah Karya",
+      "lat": 0.4648,
+      "lng": 101.3878,
+      "radius_meters": 450,
+      "severity": "high",
+      "historical_notes": "Sering terjadi genangan saat hujan deras akibat drainase padat di koridor barat."
+    },
+    {
+      "id": "fs-ska-arengka",
+      "name": "Simpang SKA (Jl. Soekarno-Hatta - Tuanku Tambusai)",
+      "area": "Marpoyan Damai / Payung Sekaki",
+      "lat": 0.4995,
+      "lng": 101.4184,
+      "radius_meters": 400,
+      "severity": "high",
+      "historical_notes": "Persimpangan arteri utama dengan riwayat genangan lokal dan perlambatan lalu lintas."
+    },
+    {
+      "id": "fs-arifin-ahmad",
+      "name": "Koridor Jl. Arifin Ahmad",
+      "area": "Marpoyan Damai",
+      "lat": 0.4785,
+      "lng": 101.4316,
+      "radius_meters": 400,
+      "severity": "high",
+      "historical_notes": "Beberapa segmen jalan memiliki riwayat limpasan air hujan dari saluran samping."
+    },
+    {
+      "id": "fs-sudirman-harapan",
+      "name": "Jl. Jend. Sudirman - Imam Munandar",
+      "area": "Bukit Raya / Sail",
+      "lat": 0.5074,
+      "lng": 101.4476,
+      "radius_meters": 350,
+      "severity": "medium",
+      "historical_notes": "Kepadatan tinggi dan genangan ringan-sedang saat curah hujan meningkat."
+    },
+    {
+      "id": "fs-riau-ujung",
+      "name": "Jl. Riau Ujung - Air Hitam",
+      "area": "Payung Sekaki",
+      "lat": 0.5262,
+      "lng": 101.4148,
+      "radius_meters": 420,
+      "severity": "high",
+      "historical_notes": "Area dataran rendah dekat aliran sungai dengan riwayat genangan berulang."
+    },
+    {
+      "id": "fs-paus-wonorejo",
+      "name": "Jl. Paus - Wonorejo",
+      "area": "Marpoyan Damai",
+      "lat": 0.4892,
+      "lng": 101.4422,
+      "radius_meters": 350,
+      "severity": "medium",
+      "historical_notes": "Genangan musiman di sekitar persimpangan permukiman saat hujan sedang-deras."
+    },
+    {
+      "id": "fs-kaharuddin-marpoyan",
+      "name": "Jl. Kaharuddin Nasution (Marpoyan)",
+      "area": "Marpoyan Damai / Bukit Raya",
+      "lat": 0.4535,
+      "lng": 101.4562,
+      "radius_meters": 380,
+      "severity": "medium",
+      "historical_notes": "Titik pertemuan arus selatan dengan riwayat genangan di tepi jalan."
+    },
+    {
+      "id": "fs-yos-sudarso-rumbai",
+      "name": "Jl. Yos Sudarso (Rumbai Pesisir)",
+      "area": "Rumbai",
+      "lat": 0.5538,
+      "lng": 101.4352,
+      "radius_meters": 400,
+      "severity": "medium",
+      "historical_notes": "Dekat koridor Sungai Siak; berisiko tergenang saat hujan lebat bersamaan pasang sungai."
+    },
+    {
+      "id": "fs-hangtuah-sail",
+      "name": "Jl. Hang Tuah Ujung",
+      "area": "Tenayan Raya / Sail",
+      "lat": 0.5118,
+      "lng": 101.4775,
+      "radius_meters": 320,
+      "severity": "low",
+      "historical_notes": "Genangan ringan sporadis di beberapa cekungan jalan saat hujan lebat."
+    },
+    {
+      "id": "fs-garuda-sakti",
+      "name": "Simpang Garuda Sakti - Soebrantas",
+      "area": "Tampan",
+      "lat": 0.4638,
+      "lng": 101.3688,
+      "radius_meters": 380,
+      "severity": "medium",
+      "historical_notes": "Titik kemacetan dan genangan lokal pada jam sibuk saat kondisi basah."
+    }
+  ]
+}
